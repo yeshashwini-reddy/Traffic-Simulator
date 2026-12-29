@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITMS — Intelligent Traffic Flow Optimization System</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">IT</div>
+        <div class="brand-text">
+          <div class="brand-title">ITMS Control</div>
+          <div class="brand-sub">Adaptive Traffic Suite</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebarNav">
+        <button class="nav-item active" data-view="overview"><span class="nav-dot dot-gold"></span>Overview Dashboard</button>
+        <button class="nav-item" data-view="simulation"><span class="nav-dot dot-teal"></span>Live Traffic Simulation</button>
+        <button class="nav-item" data-view="intersections"><span class="nav-dot dot-violet"></span>Intersection Management</button>
+        <button class="nav-item" data-view="analytics"><span class="nav-dot dot-azure"></span>Traffic Analytics</button>
+        <button class="nav-item" data-view="optimization"><span class="nav-dot dot-emerald"></span>Signal Optimization</button>
+        <button class="nav-item" data-view="settings"><span class="nav-dot dot-coral"></span>Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="engineStatusPill">
+          <span class="dot" id="engineStatusDot"></span>
+          <span id="engineStatusText">Checking engine...</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="themeToggleBtn">Theme: Dark / Light</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">Overview Dashboard</h1>
+          <p class="page-subtitle" id="pageSubtitle">Real-time traffic control, queue relief, and adaptive signal allocation</p>
+        </div>
+        <div class="topbar-meta">
+          <div class="meta-badge gold-badge" id="topSimBadge">Sim Time: <strong id="topSimTime">0.0 s</strong></div>
+          <div class="meta-badge">Scenario: <strong id="topScenario">normal</strong></div>
+          <div class="meta-badge">Status: <strong id="topCongestion">Low</strong></div>
+        </div>
+      </header>
+
+      <!-- 1. OVERVIEW DASHBOARD -->
+      <section class="view active" id="view-overview">
+        <div class="action-strip">
+          <button class="action-tile tile-gold" id="demoUnevenFixBtn">
+            <span class="tile-tag">Adaptive Relief</span>
+            <span class="tile-title">Uneven Jam + Smart Split</span>
+            <span class="tile-sub">Loads Northbound &amp; shifts green time</span>
+          </button>
+          <button class="action-tile tile-coral" id="demoEmergencyBtn">
+            <span class="tile-tag">Safety Preemption</span>
+            <span class="tile-title">Emergency Corridor</span>
+            <span class="tile-sub">Non-conflicting clearance &amp; priority</span>
+          </button>
+          <button class="action-tile tile-violet" id="demoMultiNetBtn">
+            <span class="tile-tag">Network Propagation</span>
+            <span class="tile-title">2×2 Connected Grid</span>
+            <span class="tile-sub">4 synced intersections in 2D</span>
+          </button>
+          <button class="action-tile tile-emerald" id="demoRunProofBtn">
+            <span class="tile-tag">Paired Benchmark</span>
+            <span class="tile-title">Fixed vs Adaptive Proof</span>
+            <span class="tile-sub">Identical seed delay comparison</span>
+          </button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-azure"><div class="kpi-label">Total Vehicles</div><div class="kpi-value" id="kpiTotalVehicles">0</div><div class="kpi-sub">Active in network</div></div>
+          <div class="kpi-card kpi-violet"><div class="kpi-label">Active Intersections</div><div class="kpi-value" id="kpiIntersections">0</div><div class="kpi-sub">Live junctions</div></div>
+          <div class="kpi-card kpi-teal"><div class="kpi-label">Avg Speed</div><div class="kpi-value" id="kpiAvgSpeed">0.0 m/s</div><div class="kpi-sub">Corridor velocity</div></div>
+          <div class="kpi-card kpi-gold"><div class="kpi-label">Avg Waiting Time</div><div class="kpi-value" id="kpiAvgWait">0.0 s</div><div class="kpi-sub">Per-vehicle delay</div></div>
+          <div class="kpi-card kpi-coral"><div class="kpi-label">Waiting Vehicles</div><div class="kpi-value" id="kpiWaitingVehicles">0</div><div class="kpi-sub">Stopped in queues</div></div>
+          <div class="kpi-card kpi-violet"><div class="kpi-label">Traffic Density</div><div class="kpi-value" id="kpiDensity">0.0 %</div><div class="kpi-sub">Lane occupancy</div></div>
+          <div class="kpi-card kpi-gold"><div class="kpi-label">Congestion</div><div class="kpi-value" id="kpiCongestion">Low</div><div class="kpi-sub">Load severity</div></div>
+          <div class="kpi-card kpi-emerald"><div class="kpi-label">Signal Phase</div><div class="kpi-value" id="kpiSignalStatus">--</div><div class="kpi-sub">Current green phase</div></div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel gold-panel">
+            <div class="panel-header">
+              <h2>Directional Flow &amp; Queue Pressure (N / S / E / W)</h2>
+              <div class="btn-row">
+                <button class="btn btn-secondary btn-sm" id="quickStepBtn">Step +1.0s</button>
+                <button class="btn btn-gold btn-sm" id="overviewApplyOptBtn">Apply Adaptive Split Now</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="overviewDirTableWrap"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Live Signal Allocation &amp; System Health</h2>
+              <button class="btn btn-secondary btn-sm" id="refreshHealthBtn">Refresh</button>
+            </div>
+            <div class="phase-bar-wrap">
+              <div class="phase-bar-header">
+                <span>Active Green Balance</span>
+                <span id="overviewOptCycleBadge">Cycle: 58.0 s</span>
+              </div>
+              <div class="split-meter">
+                <div class="split-ns" id="overviewSplitNs" style="width:50%">N-S: 24.0s</div>
+                <div class="split-ew" id="overviewSplitEw" style="width:50%">E-W: 24.0s</div>
+              </div>
+              <div class="pill-grid" id="overviewSolverPills"></div>
+            </div>
+            <div class="kv-list" id="healthDiagnostics">
+              <div class="kv-row"><span>Backend API</span><strong>Checking...</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LIVE 2D SIMULATION -->
+      <section class="view" id="view-simulation">
+        <div class="sim-layout">
+          <div class="panel gold-panel sim-canvas-panel">
+            <div class="panel-header">
+              <div class="sim-title-group">
+                <h2>2D Traffic Network Viewport</h2>
+                <div class="sim-mini-badges" id="simMiniStats">
+                  <span class="mini-stat-pill">Vehicles: <strong>0</strong></span>
+                  <span class="mini-stat-pill">Speed: <strong>0.0 m/s</strong></span>
+                  <span class="mini-stat-pill">Wait: <strong>0.0 s</strong></span>
+                  <span class="mini-stat-pill">Exits: <strong>0</strong></span>
+                </div>
+              </div>
+              <div class="legend-inline">
+                <span class="legend-chip"><i class="swatch car"></i>Car</span>
+                <span class="legend-chip"><i class="swatch bus"></i>Bus</span>
+                <span class="legend-chip"><i class="swatch truck"></i>Truck</span>
+                <span class="legend-chip"><i class="swatch moto"></i>Motorcycle</span>
+                <span class="legend-chip"><i class="swatch emer"></i>Emergency</span>
+              </div>
+            </div>
+            <canvas id="trafficCanvas" width="960" height="540"></canvas>
+
+            <div class="phase-bar-wrap">
+              <div class="phase-bar-header">
+                <span>Active Phase: <strong id="simPhaseLabel">NS_GREEN</strong></span>
+                <span>Remaining: <strong id="simPhaseRemaining">24.0 s</strong></span>
+              </div>
+              <div class="phase-track"><div class="phase-fill" id="simPhaseFill"></div></div>
+              <div class="split-meter">
+                <div class="split-ns" id="simSplitNs" style="width:50%">N-S Green: 24s</div>
+                <div class="split-ew" id="simSplitEw" style="width:50%">E-W Green: 24s</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel gold-panel sim-controls-panel">
+            <div class="panel-header">
+              <h2>Simulation Controls</h2>
+              <span class="gold-tag-pill" id="simModeTag">FIXED</span>
+            </div>
+            <div class="control-group" id="simControlsContainer">
+              <div class="btn-grid-2">
+                <button class="btn btn-gold" id="btnStartSim">&#9654; Start</button>
+                <button class="btn btn-secondary" id="btnPauseSim">&#10074;&#10074; Pause</button>
+                <button class="btn btn-emerald" id="btnResumeSim">&#9658; Resume</button>
+                <button class="btn btn-danger" id="btnResetSim">&#8635; Reset</button>
+              </div>
+
+              <div class="ctrl-block">
+                <label>Traffic Scenario</label>
+                <select id="scenarioSelect">
+                  <option value="normal">Scenario 1 — Normal Traffic</option>
+                  <option value="peak_hour">Scenario 2 — Peak Hour</option>
+                  <option value="uneven">Scenario 3 — Uneven Traffic (Heavy North)</option>
+                  <option value="emergency">Scenario 4 — Emergency Vehicle Priority</option>
+                  <option value="traffic_surge">Scenario 5 — Traffic Surge</option>
+                  <option value="multi_intersection">Scenario 6 — Multi-Intersection (2×2)</option>
+                </select>
+              </div>
+
+              <div class="ctrl-block">
+                <div class="slider-head"><span>Simulation Speed</span><strong id="speedMultiplierLabel">1.0x</strong></div>
+                <input type="range" id="simSpeedSlider" min="0.5" max="4" step="0.5" value="1" />
+                <div class="slider-head"><span>Traffic Density Scale</span><strong id="densityScaleLabel">1.0x</strong></div>
+                <input type="range" id="densitySlider" min="0.3" max="2.5" step="0.1" value="1.0" />
+              </div>
+
+              <label class="toggle-card">
+                <input type="checkbox" id="adaptiveToggle" />
+                <div class="toggle-copy">
+                  <strong>Adaptive Signal Optimization</strong>
+                  <span>Auto-balances N-S / E-W green time</span>
+                </div>
+              </label>
+
+              <div class="ctrl-block">
+                <label>Signal Control Mode</label>
+                <div class="btn-grid-3">
+                  <button class="btn btn-sm btn-secondary" id="btnSignalAuto">Auto</button>
+                  <button class="btn btn-sm btn-primary" id="btnSignalNS">N-S Green</button>
+                  <button class="btn btn-sm btn-gold" id="btnSignalEW">E-W Green</button>
+                </div>
+              </div>
+
+              <div class="ctrl-block">
+                <label>Dispatch Vehicle</label>
+                <div class="inline-selects">
+                  <select id="spawnDirSelect">
+                    <option value="N">North</option>
+                    <option value="S">South</option>
+                    <option value="E">East</option>
+                    <option value="W">West</option>
+                  </select>
+                  <select id="spawnTypeSelect">
+                    <option value="car">Car</option>
+                    <option value="bus">Bus</option>
+                    <option value="truck">Truck</option>
+                    <option value="motorcycle">Moto</option>
+                    <option value="emergency">Emergency</option>
+                  </select>
+                  <select id="spawnTurnSelect">
+                    <option value="straight">Straight</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+                <button class="btn btn-gold btn-sm" id="btnSpawnVehicle">+ Spawn Vehicle</button>
+              </div>
+
+              <div class="ctrl-block">
+                <label>Live Inspector <span class="muted-text">(Click any vehicle or junction)</span></label>
+                <div class="inspector-card" id="simInspectorBox"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INTERSECTION MANAGEMENT -->
+      <section class="view" id="view-intersections">
+        <div class="panel gold-panel">
+          <div class="panel-header">
+            <h2>Intersection Inspector &amp; Signal Configuration</h2>
+            <div class="btn-row">
+              <select id="interSelect"></select>
+              <button class="btn btn-sm btn-secondary" id="refreshIntersectionsBtn">Refresh</button>
+              <button class="btn btn-sm btn-gold" id="switchMultiBtn">Switch to 2×2 Multi-Intersection</button>
+            </div>
+          </div>
+          <div class="kpi-grid" id="interKpiGrid"></div>
+          <div class="split-meter">
+            <div class="split-ns" id="interSplitNs" style="width:50%">N-S Green: 24s</div>
+            <div class="split-ew" id="interSplitEw" style="width:50%">E-W Green: 24s</div>
+          </div>
+          <div class="panel-grid">
+            <div>
+              <h3>Directional Approach Metrics</h3>
+              <div class="table-wrap" id="interDirTableWrap"></div>
+            </div>
+            <div>
+              <h3>Signal Timing Override</h3>
+              <div class="form-grid">
+                <label>N-S Green (s)<input type="number" id="interNsGreen" min="5" max="90" value="24" /></label>
+                <label>E-W Green (s)<input type="number" id="interEwGreen" min="5" max="90" value="24" /></label>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button class="btn btn-gold btn-sm" id="applyInterTimingsBtn">Apply Signal Timings</button>
+              </div>
+              <div class="status-msg" id="interTimingMsg"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TRAFFIC ANALYTICS -->
+      <section class="view" id="view-analytics">
+        <div class="panel gold-panel">
+          <div class="panel-header">
+            <h2>Real-Time Simulation Analytics</h2>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-secondary" id="refreshAnalyticsBtn">Refresh Charts</button>
+              <button class="btn btn-sm btn-gold" id="sampleAnalyticsBtn">Advance +10s &amp; Update</button>
+            </div>
+          </div>
+          <div class="pill-grid" id="analyticsSummaryPills"></div>
+          <div class="panel-grid">
+            <canvas id="chartDensity" width="540" height="250"></canvas>
+            <canvas id="chartWait" width="540" height="250"></canvas>
+            <canvas id="chartFlow" width="540" height="250"></canvas>
+            <canvas id="chartQueue" width="540" height="250"></canvas>
+            <canvas id="chartSignalTiming" width="540" height="250"></canvas>
+            <canvas id="chartBeforeAfter" width="540" height="250"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SIGNAL OPTIMIZATION -->
+      <section class="view" id="view-optimization">
+        <div class="panel gold-panel">
+          <div class="panel-header">
+            <h2>Live Adaptive Signal Allocation</h2>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-secondary" id="previewOptimizerBtn">Recalculate</button>
+              <button class="btn btn-sm btn-gold" id="applyPreviewTimingsBtn">Apply Recommended Split</button>
+            </div>
+          </div>
+          <div class="pill-grid" id="optPreviewPills"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Fixed vs. Adaptive Signal Benchmark</h2>
+          <div class="form-grid">
+            <label>Scenario
+              <select id="optScenario">
+                <option value="uneven">Uneven Traffic (Heavy North)</option>
+                <option value="peak_hour">Peak Hour</option>
+                <option value="normal">Normal Traffic</option>
+                <option value="traffic_surge">Traffic Surge</option>
+                <option value="emergency">Emergency Vehicle</option>
+                <option value="multi_intersection">Multi-Intersection (2×2)</option>
+              </select>
+            </label>
+            <label>Seed<input type="number" id="optSeed" value="42" min="1" /></label>
+            <label>Duration (s)<input type="number" id="optDuration" value="90" min="20" max="300" /></label>
+            <label>Fixed N-S Green (s)<input type="number" id="optFixedNs" value="24" min="8" max="60" /></label>
+            <label>Fixed E-W Green (s)<input type="number" id="optFixedEw" value="24" min="8" max="60" /></label>
+            <label>Density Scale<input type="number" id="optDensity" value="1.2" step="0.1" min="0.3" max="3.0" /></label>
+          </div>
+          <div class="btn-row">
+            <label class="checkbox-row"><input type="checkbox" id="optApplyLive" checked /><span>Apply optimized timings to live simulation</span></label>
+            <button class="btn btn-gold" id="runOptComparisonBtn">Run Paired Comparison</button>
+          </div>
+          <div class="status-msg" id="optStatusMsg"></div>
+          <div id="optImpactBanner"></div>
+          <div class="table-wrap" id="optResultsTableWrap"></div>
+          <div class="panel-grid">
+            <canvas id="optWaitChart" width="540" height="250"></canvas>
+            <canvas id="optBarsChart" width="540" height="250"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="panel gold-panel">
+          <div class="panel-header">
+            <h2>Signal Safety Constraints &amp; Simulation Parameters</h2>
+            <button class="btn btn-gold btn-sm" id="saveSettingsBtn">Save Settings</button>
+          </div>
+          <div class="form-grid" id="settingsFormGrid">
+            <label>Default Cycle (s)<input type="number" id="setCycleDuration" step="1" min="20" max="180" /></label>
+            <label>Min Green (s)<input type="number" id="setMinGreen" step="1" min="5" max="40" /></label>
+            <label>Max Green (s)<input type="number" id="setMaxGreen" step="1" min="15" max="120" /></label>
+            <label>Yellow Duration (s)<input type="number" id="setYellowDuration" step="0.5" min="1" max="10" /></label>
+            <label>All-Red Clearance (s)<input type="number" id="setAllRedDuration" step="0.5" min="0.5" max="10" /></label>
+            <label>Pedestrian Min Green (s)<input type="number" id="setPedMinGreen" step="1" min="5" max="30" /></label>
+            <label>Simulation dt (s)<input type="number" id="setSimDt" step="0.02" min="0.02" max="0.5" /></label>
+            <label>Solver Tolerance<input type="number" id="setTolerance" step="1e-9" value="1e-9" /></label>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="setIncludePed" checked />
+            <span>Enforce pedestrian minimum green constraint</span>
+          </label>
+          <div class="status-msg" id="settingsStatusMsg"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

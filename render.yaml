@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: intelligent-traffic-system
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRAFFIC_SIM_EXE
+        value: /app/cpp_engine/build/traffic_sim
+      - key: TRAFFIC_DB_PATH
+        value: /app/data/traffic.db
+    # To persist SQLite across redeploys/restarts, upgrade to a paid plan and
+    # uncomment the disk block below, then set TRAFFIC_DB_PATH=/var/data/traffic.db
+    # disk:
+    #   name: traffic-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

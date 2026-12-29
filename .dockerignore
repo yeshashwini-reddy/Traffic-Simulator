@@ -1,0 +1,27 @@
+# Python virtual environment and bytecode caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Windows-built C++ binaries and object files (recompiled inside Docker for Linux)
+cpp_engine/build/
+cpp_engine/tests/
+
+# Local scripts and docs not needed in runtime image
+*.ps1
+README.md
+
+# Tests and VCS metadata
+tests/
+.git/
+.gitignore
+
+# IDE and OS clutter
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
